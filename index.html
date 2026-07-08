@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Golden Voice - Voice Chat Rooms with Betting Game">
+    <title>Golden Voice App</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary: #ffd700;
+            --text: #ffffff;
+            --accent: #ff4757;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text);
+            padding: 10px;
+            line-height: 1.6;
+        }
+        .screen { 
+            display: none; 
+            max-width: 600px; 
+            margin: 0 auto; 
+            padding: 20px; 
+            background: var(--card-bg); 
+            border-radius: 12px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5); 
+        }
+        .active { display: block; }
+        h2, h3 { 
+            color: var(--primary); 
+            text-align: center; 
+            margin-bottom: 15px;
+        }
+        input, button, select { 
+            width: 100%; 
+            padding: 12px; 
+            margin: 8px 0; 
+            box-sizing: border-box; 
+            border-radius: 8px; 
+            border: none; 
+            font-size: 16px;
+            font-family: inherit;
+        }
+        input { 
+            background: #2f3542; 
+            color: #fff; 
+        }
+        input:focus {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+        button { 
+            background: var(--primary); 
+            color: #000; 
+            font-weight: bold; 
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        button:hover { 
+            background: #ffed4e;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        button.secondary { 
+            background: #57606f; 
+            color: #fff;
+        }
+        button.secondary:hover {
+            background: #6b7684;
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .flex-container { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 15px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .info-card {
+            background: #2f3542;
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            margin-bottom: 15px;
+        }
+        .mic-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); 
+            gap: 10px; 
+            margin: 20px 0; 
+        }
+        .mic-slot { 
+            background: #2f3542; 
+            padding: 12px 8px; 
+            text-align: center; 
+            border-radius: 8px; 
+            font-size: 12px; 
+            cursor: pointer; 
+            border: 2px solid #444;
+            transition: all 0.2s ease;
+        }
+        .mic-slot:hover {
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+        .mic-slot.occupied { 
+            border-color: var(--primary); 
+            background: #3e4452;
+        }
+        .mic-icon { 
+            font-size: 24px; 
+            margin-bottom: 8px; 
+        }
+        .game-panel { 
+            background: #111; 
+            padding: 15px; 
+            border-radius: 10px; 
+            border: 2px solid var(--primary); 
+            margin-top: 20px; 
+        }
+        .fruit-grid { 
+            display: grid; 
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 8px; 
+            margin: 10px 0; 
+        }
+        .fruit-btn { 
+            background: #2f3542; 
+            color: white; 
+            padding: 10px 8px; 
+            font-size: 14px; 
+            text-align: center; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .fruit-btn:hover {
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+        .fruit-btn.selected { 
+            border-color: var(--primary); 
+            background: #4b5563;
+        }
+        .chip-grid { 
+            display: grid; 
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 8px; 
+            margin: 10px 0; 
+        }
+        .chip-btn { 
+            background: #ffa500; 
+            color: black; 
+            font-weight: bold; 
+            font-size: 12px; 
+            padding: 8px; 
+            text-align: center; 
+            border-radius: 20px; 
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .chip-btn.active-chip { 
+            border: 2px solid white; 
+            box-shadow: 0 0 12px rgba(255, 255, 255, 0.5);
+            background: #ffb84d;
+        }
+        .timer { 
+            font-size: 20px; 
+            color: var(--accent); 
+            font-weight: bold; 
+        }
+        .history-box { 
+            font-size: 12px; 
+            background: #222; 
+            padding: 8px; 
+            max-height: 50px; 
+            overflow-y: auto; 
+            margin-top: 8px; 
+            border-radius: 4px; 
+            display: flex; 
+            gap: 5px; 
+            flex-wrap: wrap;
+        }
+        .history-item {
+            display: inline-block;
+            background: #3e4452;
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: var(--primary);
+        }
+        .error-message {
+            background: var(--danger);
+            color: white;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .room-item {
+            background: #2f3542;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .room-item button {
+            width: auto;
+            margin: 0;
+            padding: 8px 16px;
+        }
+        @media (max-width: 480px) {
+            .screen {
+                padding: 12px;
+            }
+            .mic-grid {
+                grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+            }
+            .fruit-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .chip-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="lobbyScreen" class="screen active">
+        <div class="info-card">
+            <div class="flex-container" style="margin: 0;">
+                <div>
+                    <span id="userEmailDisplay" style="font-size:16px; color:#ffd700; font-weight:bold;">👤 Guest</span>
+                    <div style="font-weight:bold; margin-top:6px;">Coins: <span id="lobbyCoinCount" style="color:var(--primary);">0</span> 🪙</div>
+                </div>
+                <button onclick="resetGuestCoins()" style="width:auto; padding:8px 12px; margin:0; background:var(--success); color:white; font-size:12px;">Get Free Coins</button>
+            </div>
+        </div>
+
+        <h2>🎙️ Golden Voice</h2>
+        <h3>Available Rooms</h3>
+        
+        <div class="error-message" id="errorMsg"></div>
+
+        <button onclick="showCreateRoomModal()">➕ Create New Room</button>
+
+        <div id="roomList" style="margin-top: 15px;">
+            <p style="text-align: center; color: #999;">Loading rooms...</p>
+        </div>
+    </div>
+
+    <div id="roomScreen" class="screen">
+        <div class="flex-container">
+            <button onclick="leaveRoom()" style="width:auto; padding:8px 12px; margin:0;" class="secondary">⬅️ Leave</button>
+            <h3 id="currentRoomTitle" style="margin:0; flex: 1;">Room</h3>
+            <div style="font-weight:bold; color:var(--primary);">🪙 <span id="roomCoinCount">0</span></div>
+        </div>
+
+        <h3 style="margin-top: 15px;">👥 Microphones</h3>
+        <div class="mic-grid" id="micGrid"></div>
+        
+        <div class="flex-container">
+            <button id="micToggleBtn" onclick="toggleMicState()" style="display:none; width:48%; margin:0;">🎤 Mute</button>
+            <button id="giftBtn" onclick="openGiftModal()" style="width:48%; margin:0; background:#f1c40f; color:black;">🎁 Gift (100)</button>
+        </div>
+
+        <div class="game-panel">
+            <div class="flex-container" style="margin:0;">
+                <span style="font-weight:bold; color:var(--primary);">🍓 Fruit Betting</span>
+                <span class="timer" id="gameTimer">30s</span>
+            </div>
+            
+            <h4 style="color: var(--primary); margin-top: 10px;">Select Fruits (Max 6):</h4>
+            <div class="fruit-grid" id="fruitGrid"></div>
+
+            <h4 style="color: var(--primary); margin-top: 10px;">Bet Amount:</h4>
+            <div class="chip-grid">
+                <div class="chip-btn active-chip" onclick="selectChip(100, this)">100</div>
+                <div class="chip-btn" onclick="selectChip(100000, this)">100K</div>
+                <div class="chip-btn" onclick="selectChip(1000000, this)">1M</div>
+                <div class="chip-btn" onclick="selectChip(10000000, this)">10M</div>
+            </div>
+
+            <button onclick="placeBet()" style="background:var(--accent); color:white; margin:12px 0 0 0; padding:10px; font-weight: bold;">Place Bet</button>
+            
+            <h4 style="color: var(--primary); margin-top: 12px;">History:</h4>
+            <div class="history-box" id="gameHistory"></div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBovVJIcN2Zp_-GgE7iZZ0yILFhrslaShE",
+            authDomain: "friend-room-party.firebaseapp.com",
+            databaseURL: "https://friend-room-party-default-rtdb.firebaseio.com",
+            projectId: "friend-room-party",
+            storageBucket: "friend-room-party.appspot.com",
+            messagingSenderId: "750464835745",
+            appId: "1:750464835745:web:992500b58e39687b6950e0"
+        };
+
+        try {
+            firebase.initializeApp(firebaseConfig);
+        } catch (error) {
+            console.error("Firebase error:", error);
+        }
+
+        const db = firebase.database();
+
+        let currentUser = null;
+        let currentRoomId = null;
+        let myMicIndex = null;
+        let isMuted = false;
+        const fruits = ['🍎','🍌','🍉','🍇','🍓','🍒','🍍','🥝'];
+        let selectedFruits = [];
+        let currentSelectedChip = 100;
+        let gameTimerInterval = null;
+        let gameHistory = [];
+
+        function sanitizeInput(input) {
+            const div = document.createElement('div');
+            div.textContent = input;
+            return div.innerHTML;
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMsg');
+            if (errorDiv) {
+                errorDiv.textContent = "❌ " + message;
+                errorDiv.style.display = 'block';
+                setTimeout(() => { errorDiv.style.display = 'none'; }, 5000);
+            }
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function initGuestUser() {
+            let guestId = localStorage.getItem('gv_g_id');
+            let guestName = localStorage.getItem('gv_g_name');
+
+            if (!guestId) {
+                guestId = 'usr_' + Math.floor(1000 + Math.random() * 9000);
+                guestName = 'Guest_' + Math.floor(100 + Math.random() * 900);
+                localStorage.setItem('gv_g_id', guestId);
+                localStorage.setItem('gv_g_name', guestName);
+                db.ref('users/' + guestId).set({ name: guestName, coins: 50000 });
+            }
+
+            currentUser = { uid: guestId, name: guestName };
+            document.getElementById('userEmailDisplay').innerText = "👤 " + sanitizeInput(guestName);
+            
+            listenUserData();
+            listenRoomList();
+        }
+
+        function listenUserData() {
+            if (!currentUser) return;
+            db.ref('users/' + currentUser.uid).on('value', snapshot => {
+                const data = snapshot.val();
+                if (data && typeof data.coins === 'number') {
+                    const coins = Math.max(0, Math.floor(data.coins));
+                    document.getElementById('lobbyCoinCount').innerText = coins;
+                    document.getElementById('roomCoinCount').innerText = coins;
+                }
+            });
+        }
+
+        function updateCoins(amount) {
+            if (!currentUser) return;
+            const coinRef = db.ref('users/' + currentUser.uid + '/coins');
+            coinRef.transaction(current => Math.max(0, (current || 0) + amount));
+        }
+
+        function resetGuestCoins() {
+            if (!currentUser) return;
+            db.ref('users/' + currentUser.uid + '/coins').set(50000);
+            alert("🎉 50,000 coins added!");
+        }
+
+        function showCreateRoomModal() {
+            const roomName = prompt("Enter Room Name (max 30 chars):");
+            if (!roomName) return;
+            if (roomName.length > 30) {
+                showError("Room name too long");
+                return;
+            }
+            if (!/^[a-zA-Z0-9\s\-_]+$/.test(roomName)) {
+                showError("Invalid characters in room name");
+                return;
+            }
+            createRoom(roomName.trim());
+        }
+
+        function createRoom(roomName) {
+            if (!currentUser) return;
+            const newRoomRef = db.ref('rooms').push();
+            const emptyMics = Array(10).fill().map(() => ({ occupied: false, user: "", name: "", muted: false }));
+            newRoomRef.set({ name: roomName, creator: currentUser.uid, mics: emptyMics });
+            setTimeout(() => joinRoom(newRoomRef.key, roomName), 500);
+        }
+
+        function listenRoomList() {
+            db.ref('rooms').on('value', snapshot => {
+                const rooms = snapshot.val();
+                const listDiv = document.getElementById('roomList');
+                listDiv.innerHTML = "";
+
+                if (!rooms || Object.keys(rooms).length === 0) {
+                    listDiv.innerHTML = "<p style='text-align: center; color: #999;'>No rooms. Create one!</p>";
+                    return;
+                }
+
+                Object.keys(rooms).forEach(key => {
+                    const r = rooms[key];
+                    const micCount = (r.mics || []).filter(m => m && m.occupied).length;
+                    const div = document.createElement('div');
+                    div.className = 'room-item';
+                    div.innerHTML = `
+                        <div><div style="font-weight: bold; color: var(--primary);">🎵 ${sanitizeInput(r.name)}</div><div style="font-size: 12px; color: #aaa;">👥 ${micCount}/10</div></div>
+                        <button onclick="joinRoom('${key}', '${sanitizeInput(r.name)}')" style="background: var(--success); color: white;">Join</button>
+                    `;
+                    listDiv.appendChild(div);
+                });
+            });
+        }
+
+        function joinRoom(roomId, roomName) {
+            if (!currentUser) return;
+            currentRoomId = roomId;
+            document.getElementById('currentRoomTitle').innerText = sanitizeInput(roomName);
+            showScreen('roomScreen');
+            gameHistory = [];
+            setupMicsAndGame();
+            startLocalGameTimer();
+        }
+
+        function leaveRoom() {
+            if (!currentRoomId || !currentUser || myMicIndex === null) return;
+            db.ref(`rooms/${currentRoomId}/mics/${myMicIndex}`).set({ occupied: false, user: "", name: "", muted: false });
+            currentRoomId = null;
+            myMicIndex = null;
+            clearInterval(gameTimerInterval);
+            showScreen('lobbyScreen');
+        }
+
+        function setupMicsAndGame() {
+            if (!currentRoomId) return;
+            const fGrid = document.getElementById('fruitGrid');
+            fGrid.innerHTML = "";
+            fruits.forEach((f, idx) => {
+                const btn = document.createElement('div');
+                btn.className = 'fruit-btn';
+                btn.id = `fruit-${idx}`;
+                btn.innerHTML = `<div>${f}</div><div style="font-size:10px;color:#aaa;">Bet: 0</div>`;
+                btn.onclick = () => toggleFruitSelect(idx);
+                fGrid.appendChild(btn);
+            });
+
+            db.ref(`rooms/${currentRoomId}/mics`).on('value', snapshot => {
+                const mics = snapshot.val() || Array(10).fill().map(() => ({ occupied: false, user: "", name: "", muted: false }));
+                const micGrid = document.getElementById('micGrid');
+                if (!micGrid) return;
+                micGrid.innerHTML = "";
+
+                mics.forEach((mic, index) => {
+                    const isOccupied = mic && mic.occupied;
+                    const displayName = isOccupied ? sanitizeInput(mic.name) : (index + 1);
+                    const slot = document.createElement('div');
+                    slot.className = `mic-slot ${isOccupied ? 'occupied' : ''}`;
+                    slot.innerHTML = `<div class="mic-icon">${(mic && mic.muted) ? '🔇' : (isOccupied ? '🔊' : '🎤')}</div><div>${displayName}</div>`;
+                    slot.onclick = () => handleMicClick(index, mic);
+                    micGrid.appendChild(slot);
+                });
+            });
+        }
+
+        function handleMicClick(index, mic) {
+            if (!currentRoomId || !currentUser) return;
+            const isOccupied = mic && mic.occupied;
+            const isMyMic = mic && mic.user === currentUser.uid;
+
+            if (!isOccupied && myMicIndex === null) {
+                myMicIndex = index;
+                db.ref(`rooms/${currentRoomId}/mics/${index}`).set({ occupied: true, user: currentUser.uid, name: currentUser.name, muted: false });
+                document.getElementById('micToggleBtn').style.display = "block";
+            } else if (isOccupied && isMyMic) {
+                db.ref(`rooms/${currentRoomId}/mics/${index}`).set({ occupied: false, user: "", name: "", muted: false });
+                myMicIndex = null;
+                document.getElementById('micToggleBtn').style.display = "none";
+            }
+        }
+
+        function toggleMicState() {
+            if (myMicIndex === null) return;
+            isMuted = !isMuted;
+            db.ref(`rooms/${currentRoomId}/mics/${myMicIndex}/muted`).set(isMuted);
+            document.getElementById('micToggleBtn').innerText = isMuted ? "🔇 Unmute" : "🎤 Mute";
+        }
+
+        function openGiftModal() {
+            if (!currentUser) return;
+            db.ref('users/' + currentUser.uid + '/coins').once('value', snap => {
+                if ((snap.val() || 0) < 100) {
+                    showError("Not enough coins!");
+                    return;
+                }
+                updateCoins(-100);
+                alert("🎁 Gift sent!");
+            });
+        }
+
+        function selectChip(value, element) {
+            currentSelectedChip = value;
+            document.querySelectorAll('.chip-btn').forEach(btn => btn.classList.remove('active-chip'));
+            element.classList.add('active-chip');
+        }
+
+        function toggleFruitSelect(idx) {
+            const pos = selectedFruits.indexOf(idx);
+            if (pos > -1) {
+                selectedFruits.splice(pos, 1);
+                document.getElementById(`fruit-${idx}`).classList.remove('selected');
+            } else {
+                if (selectedFruits.length >= 6) return;
+                selectedFruits.push(idx);
+                document.getElementById(`fruit-${idx}`).classList.add('selected');
+            }
+        }
+
+        function placeBet() {
+            if (selectedFruits.length === 0) return alert("Select a fruit!");
+            const cost = selectedFruits.length * currentSelectedChip;
+            db.ref('users/' + currentUser.uid + '/coins').once('value', snap => {
+                if ((snap.val() || 0) < cost) return alert("Not enough coins!");
+                updateCoins(-cost);
+                selectedFruits.forEach(idx => {
+                    document.getElementById(`fruit-${idx}`).querySelector('div:last-child').innerText = `Bet: ${currentSelectedChip}`;
+                });
+            });
+        }
+
+        function startLocalGameTimer() {
+            let timeLeft = 30;
+            clearInterval(gameTimerInterval);
+            document.getElementById('gameTimer').innerText = timeLeft + "s";
+            gameTimerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('gameTimer').innerText = timeLeft + "s";
+                if (timeLeft <= 0) {
+                    timeLeft = 30;
+                    evaluateGameResult();
+                }
+            }, 1000);
+        }
+
+        function evaluateGameResult() {
+            const winningIndex = Math.floor(Math.random() * fruits.length);
+            const winningFruit = fruits[winningIndex];
+            if (selectedFruits.includes(winningIndex)) {
+                updateCoins(currentSelectedChip * 5);
+                alert(`🎉 Won! ${winningFruit}`);
+            }
+            gameHistory.push(winningFruit);
+            if (gameHistory.length > 20) gameHistory.shift();
+            document.getElementById('gameHistory').innerHTML = gameHistory.map(f => `<span class="history-item">${f}</span>`).join('');
+            selectedFruits = [];
+            fruits.forEach((f, idx) => {
+                const btn = document.getElementById(`fruit-${idx}`);
+                if (btn) {
+                    btn.classList.remove('selected');
+                    btn.querySelector('div:last-child').innerText = "Bet: 0";
+                }
+            });
+        }
+
+        window.onload = initGuestUser;
+    </script>
+</body>
+</html>
